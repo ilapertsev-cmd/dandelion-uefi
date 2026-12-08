@@ -247,10 +247,6 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"Dandelion UEFI (edk2)"
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision|0x00010000
 
-[PcdsFeatureFlag.common]
-  gEmbeddedTokenSpaceGuid.PcdPrePiProduceMemoryTypeInformationHob|TRUE
-
-[PcdsFixedAtBuild, PcdsPatchableInModule, PcdsDynamic, PcdsDynamicEx]
   #
   # Emulated non-volatile variable mode: no NOR flash is available for the
   # runtime variable store (Android owns the eMMC), so variables live in RAM
@@ -258,6 +254,9 @@
   # PlatformBootManagerLib each boot.
   #
   gEfiMdeModulePkgTokenSpaceGuid.PcdEmuVariableNvModeEnable|TRUE
+
+[PcdsFeatureFlag.common]
+  gEmbeddedTokenSpaceGuid.PcdPrePiProduceMemoryTypeInformationHob|TRUE
 
 ################################################################################
 #
