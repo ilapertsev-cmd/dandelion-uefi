@@ -40,6 +40,8 @@ jobs:
           set -euo pipefail
           export PACKAGES_PATH="$PWD"
           export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
+          export PYTHON_COMMAND=python3
+          export PYTHON3_ENABLE=TRUE
           . edksetup.sh BaseTools
           build -a AARCH64 -t GCC5 -b RELEASE \
             -p Platform/Xiaomi/DandelionPkg/DandelionPkg.dsc \
