@@ -1,0 +1,97 @@
+/** @file
+
+  DBG2 (Debug Port 2 Table) for Dandelion (MT6762G).
+
+  Describes uart0 (0x11020000, 921600 8N1) as a full 16550 debug port.
+  Layout per Microsoft DBG2 specification: header, one Debug Device
+  Information entry, namespace string, base address register, address size.
+
+  Copyright (c) 2026, Dandelion UEFI Project.
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+
+**/
+
+#include <IndustryStandard/Acpi.h>
+#include <IndustryStandard/DebugPort2Table.h>
+#include <IndustryStandard/SerialPortConsoleRedirectionTable.h>
+#include "Platform.h"
+
+#pragma pack(1)
+
+//
+// Layout offsets inside the DBG2 table (bytes from the table start).
+//
+#define DBG2_DEVICE_INFO_OFFSET   (sizeof (EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE))
+#define DBG2_NAMESPACE_OFFSET     (DBG2_DEVICE_INFO_OFFSET + sizeof (EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT))
+#define DBG2_NAMESPACE_LENGTH     (sizeof ("\\_SB.UART0"))
+#define DBG2_BASE_ADDR_OFFSET     (DBG2_NAMESPACE_OFFSET + DBG2_NAMESPACE_LENGTH)
+#define DBG2_ADDR_SIZE_OFFSET     (DBG2_BASE_ADDR_OFFSET + sizeof (EFI_ACPI_6_0_GENERIC_ADDRESS_STRUCTURE))
+
+//
+// One Generic Address Structure referencing uart0 as system memory.
+//
+#define DBG2_UART_GAS  { EFI_ACPI_6_0_SYSTEM_MEMORY,                    \
+                         32,                                            \
+                         0,                                             \
+                         EFI_ACPI_6_0_BYTE,                             \
+                         DANDELION_UART0_BASE }
+
+//
+// The complete DBG2 table for one device.
+//
+typedef struct {
+  EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE          Header;
+  EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT    DeviceInfo;
+  CHAR8                                            NamespaceString[DBG2_NAMESPACE_LENGTH];
+  EFI_ACPI_6_0_GENERIC_ADDRESS_STRUCTURE           BaseAddressRegister;
+  UINT32                                           AddressSize;
+} DANDELION_DBG2_TABLE;
+
+STATIC DANDELION_DBG2_TABLE  Dbg2Table = {
+  {
+    EFI_ACPI_DEBUG_PORT_2_TABLE_SIGNATURE,
+    sizeof (DANDELION_DBG2_TABLE),
+    EFI_ACPI_DEBUG_PORT_2_TABLE_REVISION,
+    0x00,                                  // Checksum (filled by compiler)
+    { EFI_ACPI_OEM_ID },
+    EFI_ACPI_OEM_TABLE_ID,
+    EFI_ACPI_OEM_REVISION,
+    EFI_ACPI_CREATOR_ID,
+    EFI_ACPI_CREATOR_REVISION
+  },
+  DBG2_DEVICE_INFO_OFFSET,                 // OffsetDbgDeviceInfo
+  1,                                       // NumberDbgDeviceInfo
+
+  {
+    EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT_REVISION,
+    sizeof (EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT) +
+    DBG2_NAMESPACE_LENGTH +
+    sizeof (EFI_ACPI_6_0_GENERIC_ADDRESS_STRUCTURE) +
+    sizeof (UINT32),                       // Length (device-specific data)
+    1,                                     // NumberofGenericAddressRegisters
+    DBG2_NAMESPACE_LENGTH,                 // NameSpaceStringLength
+    DBG2_NAMESPACE_OFFSET,                 // NameSpaceStringOffset
+    0x0000,                                // OemDataLength
+    0x0000,                                // OemDataOffset
+    EFI_ACPI_DBG2_PORT_TYPE_SERIAL,        // PortType
+    EFI_ACPI_DBG2_PORT_SUBTYPE_SERIAL_FULL_16550,
+    { 0x00, 0x00 },                        // Reserved
+    DBG2_BASE_ADDR_OFFSET,                 // BaseAddressRegisterOffset
+    DBG2_ADDR_SIZE_OFFSET                  // AddressSizeOffset
+  },
+
+  "\\_SB.UART0",                           // NamespaceString (NUL-terminated)
+
+  DBG2_UART_GAS,                           // BaseAddressRegister
+  DANDELION_UART0_SIZE                     // AddressSize
+};
+
+#pragma pack()
+
+VOID *
+ReferenceAcpiTable (
+  VOID
+  )
+{
+  return (VOID *)&Dbg2Table;
+}

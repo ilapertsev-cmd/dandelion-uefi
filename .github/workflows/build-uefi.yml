@@ -1,0 +1,70 @@
+name: build-uefi
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout edk2 (with DandelionPkg)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential uuid-dev iasl nasm python3 \
+            gcc-aarch64-linux-gnu device-tree-compiler bc bison flex \
+            libssl-dev
+
+      - name: Cache BaseTools binaries
+        uses: actions/cache@v4
+        with:
+          path: BaseTools/Source/C/bin
+          key: basetools-${{ runner.os }}-${{ hashFiles('BaseTools/Source/C/**') }}
+
+      - name: Build BaseTools
+        run: make -C BaseTools -j$(nproc)
+
+      - name: Build DandelionPkg (BootShim + UEFI)
+        run: |
+          set -euo pipefail
+          export PACKAGES_PATH="$PWD"
+          export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
+          . edksetup.sh BaseTools
+          build -a AARCH64 -t GCC5 -b RELEASE \
+            -p Platform/Xiaomi/DandelionPkg/DandelionPkg.dsc \
+            -D FD_SIZE_IN_MB=8 -D BUILD_SHELL=TRUE \
+            -n $(nproc)
+
+      - name: Assemble boot-uefi.img
+        run: |
+          set -euo pipefail
+          gcc -nostdlib -nostartfiles -ffreestanding -O2 \
+            -Wl,-T,Platform/Xiaomi/DandelionPkg/BootShim/BootShim.lds \
+            -o Platform/Xiaomi/DandelionPkg/BootShim/BootShim.elf \
+            Platform/Xiaomi/DandelionPkg/BootShim/BootShim.S
+          aarch64-linux-gnu-objcopy -O binary \
+            Platform/Xiaomi/DandelionPkg/BootShim/BootShim.elf \
+            Platform/Xiaomi/DandelionPkg/BootShim/BootShim.bin
+          python3 Platform/Xiaomi/DandelionPkg/BootShim/pack_boot_img.py \
+            --fd Build/DandelionPkg/RELEASE_GCC5/FV/DANDELION_EFI.fd \
+            --shim Platform/Xiaomi/DandelionPkg/BootShim/BootShim.bin \
+            --out boot-uefi.img
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-uefi
+          path: |
+            boot-uefi.img
+            HARDWARE_MAP.md
+          if-no-files-found: error

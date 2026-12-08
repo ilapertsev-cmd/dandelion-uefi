@@ -1,0 +1,56 @@
+/** @file
+
+  GTDT (Generic Timer Description Table) for Dandelion (MT6762G).
+
+  Generic timers run at 13 MHz; PPI assignments from HARDWARE_MAP.md
+  section 3: secure PL1 = 29, non-secure PL1 = 30, virtual = 11, PL2 = 26.
+
+  Copyright (c) 2026, Dandelion UEFI Project.
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+
+**/
+
+#include <IndustryStandard/Acpi.h>
+#include "Platform.h"
+
+//
+// Timer flags: level-triggered active-low (matches GIC v3 configuration on
+// MediaTek SoCs; see HARDWARE_MAP.md section 3).  Always-on capability is
+// cleared because the firmware re-enables CNTFRQ_EL0 on every boot.
+//
+#define DANDELION_GTDT_TIMER_FLAGS  0x00000000
+
+EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE  Gtdt = {
+  {
+    EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE_SIGNATURE,
+    sizeof (EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE),
+    EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE_REVISION,
+    0x00,                                  // Checksum (filled by compiler)
+    { EFI_ACPI_OEM_ID },
+    EFI_ACPI_OEM_TABLE_ID,
+    EFI_ACPI_OEM_REVISION,
+    EFI_ACPI_CREATOR_ID,
+    EFI_ACPI_CREATOR_REVISION
+  },
+  0x0000000000000000,                      // CntControlBasePhysicalAddress
+  0x00000000,                              // Reserved
+  DANDELION_TIMER_SEC_PPI,                 // SecurePL1TimerGSIV
+  DANDELION_GTDT_TIMER_FLAGS,              // SecurePL1TimerFlags
+  DANDELION_TIMER_NS_PPI,                  // NonSecurePL1TimerGSIV
+  DANDELION_GTDT_TIMER_FLAGS,              // NonSecurePL1TimerFlags
+  DANDELION_TIMER_VIRT_PPI,                // VirtualTimerGSIV
+  DANDELION_GTDT_TIMER_FLAGS,              // VirtualTimerFlags
+  DANDELION_TIMER_HYP_PPI,                 // NonSecurePL2TimerGSIV
+  DANDELION_GTDT_TIMER_FLAGS,              // NonSecurePL2TimerFlags
+  0x0000000000000000,                      // CntReadBasePhysicalAddress
+  0x00000000,                              // PlatformTimerCount
+  0x00000000                               // PlatformTimerOffset
+};
+
+VOID *
+ReferenceAcpiTable (
+  VOID
+  )
+{
+  return (VOID *)&Gtdt;
+}

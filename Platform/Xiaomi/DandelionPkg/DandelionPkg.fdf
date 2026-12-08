@@ -1,0 +1,254 @@
+#
+#  DandelionPkg.fdf - Xiaomi Redmi 9A (dandelion, MT6762G) UEFI firmware volume
+#
+#  Layout of the resulting FD (loaded at 0x40080000 by the stock bootloader,
+#  see HARDWARE_MAP.md section 11):
+#
+#    0x00000000 +---------------------+
+#               | arm64 Linux image   |  DATA trampoline (0x8000 bytes).  The
+#               | header + branch     |  release packaging script overwrites
+#               |                     |  this area with BootShim.bin, which
+#               |                     |  performs the cache/MMU/watchdog
+#               |                     |  hand-off and branches to 0x40088000.
+#    0x00008000 +---------------------+
+#               | FVMAIN_COMPACT      |  FV containing SEC (PrePi) + a
+#               |                     |  GUIDed-compressed FVMAIN with all
+#               |                     |  DXE drivers.
+#    0x00800000 +---------------------+
+#
+#  Copyright (c) 2026, Dandelion UEFI Project.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+!if $(FD_SIZE_IN_MB) == 8
+  DEFINE FVMAIN_COMPACT_SIZE = 0x007F8000
+!endif
+
+################################################################################
+#
+# FD Section - 8 MB flash device image, load address = kernel_addr
+#
+################################################################################
+
+[FD.DANDELION_EFI]
+BaseAddress   = 0x00000000|gArmTokenSpaceGuid.PcdFdBaseAddress
+Size          = 0x00800000|gArmTokenSpaceGuid.PcdFdSize
+ErasePolarity = 1
+
+# BlockSize * NumBlocks = Size
+BlockSize     = 0x00001000
+NumBlocks     = 0x00000800
+
+#
+# arm64 Linux image header trampoline.  This keeps the raw FD bootable on its
+# own (e.g. for debugging without BootShim) and is replaced by BootShim.bin
+# during release packaging.  code0/code1 branch to the FV base at 0x8000.
+#
+0x00000000|0x00008000
+DATA = {
+  0x01, 0x00, 0x00, 0x10,                         # code0: adr x1, .
+  0xff, 0x1f, 0x00, 0x14,                         # code1: b 0x8000
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, # text_offset (unused)
+  0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, # image_size = 8 MB
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, # flags
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, # res2
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, # res3
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, # res4
+  0x41, 0x52, 0x4d, 0x64,                         # magic: "ARM\x64"
+  0x00, 0x00, 0x00, 0x00                          # res5
+}
+
+0x00008000|$(FVMAIN_COMPACT_SIZE)
+gArmTokenSpaceGuid.PcdFvBaseAddress|gArmTokenSpaceGuid.PcdFvSize
+FV = FVMAIN_COMPACT
+
+################################################################################
+#
+# FV Section
+#
+################################################################################
+
+[FV.FVMAIN_COMPACT]
+FvNameGuid         = 8A1C6E8B-2D4F-4B3C-9E7A-1F5D3C2B0A96
+FvAlignment        = 16
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+STICKY_WRITE       = TRUE
+LOCK_CAP           = TRUE
+LOCK_STATUS        = TRUE
+WRITE_DISABLED_CAP = TRUE
+WRITE_ENABLED_CAP  = TRUE
+WRITE_STATUS       = TRUE
+WRITE_LOCK_CAP     = TRUE
+WRITE_LOCK_STATUS  = TRUE
+READ_DISABLED_CAP  = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+READ_LOCK_CAP      = TRUE
+READ_LOCK_STATUS   = TRUE
+
+  INF RuleOverride = SELF_RELOC Platform/Xiaomi/DandelionPkg/PrePi/PrePi.inf
+
+  FILE FV_IMAGE = 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792 {
+    SECTION GUIDED EE4E5898-3914-4259-9D6E-DC7BD79403CF PROCESSING_REQUIRED = TRUE {
+      SECTION FV_IMAGE = FVMAIN
+    }
+  }
+
+[FV.FVMAIN]
+FvNameGuid         = 4C2B7A11-8E3D-4F6A-B105-7D9E2C4A8F53
+BlockSize          = 0x40
+NumBlocks          = 0
+FvAlignment        = 16
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+STICKY_WRITE       = TRUE
+LOCK_CAP           = TRUE
+LOCK_STATUS        = TRUE
+WRITE_DISABLED_CAP = TRUE
+WRITE_ENABLED_CAP  = TRUE
+WRITE_STATUS       = TRUE
+WRITE_LOCK_CAP     = TRUE
+WRITE_LOCK_STATUS  = TRUE
+READ_DISABLED_CAP  = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+READ_LOCK_CAP      = TRUE
+READ_LOCK_STATUS   = TRUE
+
+  #
+  # DXE Core
+  #
+  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+
+  #
+  # Architectural protocols
+  #
+  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+  INF MdeModulePkg/Universal/Metronome/Metronome.inf
+  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+  INF MdeModulePkg/Universal/MonotonicCounterRuntimeDxe/MonotonicCounterRuntimeDxe.inf
+  INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
+  INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+
+  #
+  # CPU, GIC and timers
+  #
+  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+  INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
+  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+
+  #
+  # Serial console
+  #
+  INF MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
+  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
+  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
+  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+  INF MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
+  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+  INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
+  INF MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
+  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
+
+  #
+  # Display
+  #
+  INF Platform/Xiaomi/DandelionPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+
+  #
+  # Storage: eMMC (MSDC0) -> MmcDxe -> partitions -> FAT
+  #
+  INF Platform/Xiaomi/DandelionPkg/Drivers/MediatekMsdcDxe/MediatekMsdcDxe.inf
+  INF EmbeddedPkg/Universal/MmcDxe/MmcDxe.inf
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  INF MdeModulePkg/Universal/Disk/RamDiskDxe/RamDiskDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+
+  #
+  # Windows PE ramdisk loader
+  #
+  INF Platform/Xiaomi/DandelionPkg/Drivers/WinPeRamDiskDxe/WinPeRamDiskDxe.inf
+
+  #
+  # ACPI
+  #
+  INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  INF RuleOverride = ACPITABLE Platform/Xiaomi/DandelionPkg/AcpiTables/AcpiTables.inf
+
+  #
+  # Boot Device Selection
+  #
+  INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+  INF MdeModulePkg/Application/UiApp/UiApp.inf
+  INF MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenuApp.inf
+
+!if $(BUILD_SHELL) == TRUE
+  INF ShellPkg/Application/shell/Shell.inf
+!endif
+
+################################################################################
+#
+# Rules
+#
+################################################################################
+
+[Rule.Common.SEC.SELF_RELOC]
+  FILE SEC = $(NAMED_GUID) {
+    TE  TE Align = Auto             $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.DXE_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX    DXE_DEPEX          Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32         PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI           STRING="$(MODULE_NAME)" Optional
+    RAW          ACPI  Optional     |.acpi
+    RAW          ASL   Optional     |.aml
+  }
+
+[Rule.Common.DXE_RUNTIME_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX    DXE_DEPEX          Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32         PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI           STRING="$(MODULE_NAME)" Optional
+  }
+
+[Rule.Common.DXE_CORE]
+  FILE DXE_CORE = $(NAMED_GUID) {
+    PE32     PE32                   $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI       STRING="$(MODULE_NAME)" Optional
+  }
+
+[Rule.Common.UEFI_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX    DXE_DEPEX          Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32         PE32               $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI           STRING="$(MODULE_NAME)" Optional
+  }
+
+[Rule.Common.UEFI_APPLICATION]
+  FILE APPLICATION = $(NAMED_GUID) {
+    UI     STRING="$(MODULE_NAME)"  Optional
+    PE32   PE32                     $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.USER_DEFINED.ACPITABLE]
+  FILE FREEFORM = 7E374E25-8E01-4FEE-87F2-390C23C606CD {
+    RAW ACPI               |.acpi
+    RAW ASL                |.aml
+  }
+
+[Rule.Common.DXE_DRIVER.BINARY]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional    |.depex
+    PE32      PE32                  |.efi
+    UI        STRING="$(MODULE_NAME)" Optional
+    VERSION   STRING="$(INF_VERSION)" Optional BUILD_NUM=$(BUILD_NUMBER)
+  }

@@ -1,0 +1,28 @@
+#/** @file
+#
+#  Dandelion (Xiaomi Redmi 9A, MT6762G) ACPI tables.
+#
+#  Copyright (c) 2026, Dandelion UEFI Project.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+#**/
+
+[Defines]
+  INF_VERSION                    = 1.29
+  BASE_NAME                      = DandelionAcpiTables
+  FILE_GUID                      = 3E9A2D41-7C68-4B25-9F3D-8E1C5A6B0D74
+  MODULE_TYPE                    = USER_DEFINED
+  VERSION_STRING                 = 1.0
+
+[Sources]
+  Platform.h
+  Madt.aslc
+  Gtdt.aslc
+  Fadt.aslc
+  Dbg2.aslc
+  Dsdt.asl
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  Platform/Xiaomi/DandelionPkg/DandelionPkg.dec

@@ -1,0 +1,126 @@
+/** @file
+
+  FADT (Fixed ACPI Description Table) for Dandelion (MT6762G).
+
+  Configured for Windows-on-ARM:
+    - HW_REDUCED_ACPI set (no legacy PM registers on a phone SoC).
+    - ARM_BOOT_ARCH: PSCI compliant, SMC conduit (HW map s.4).
+    - All fixed hardware register blocks are zero: in the HW-reduced model
+      the OSPM does not touch them.
+
+  Copyright (c) 2026, Dandelion UEFI Project.
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+
+**/
+
+#include <IndustryStandard/Acpi.h>
+#include "Platform.h"
+
+//
+// Arm Boot Architecture flags (ACPI 6.0 section 5.2.9.2):
+//   BIT0 = PSCI compliant, BIT1 = PSCI uses HVC (clear = SMC).
+//
+#define DANDELION_FADT_ARM_BOOT_ARCH  (EFI_ACPI_6_0_ARM_PSCI_COMPLIANT | \
+                                       (DANDELION_PSCI_HVC ? EFI_ACPI_6_0_ARM_PSCI_USE_HVC : 0))
+
+//
+// Fixed Feature Flags: HW_REDUCED_ACPI is mandatory for platforms without
+// x86-style fixed hardware.  This prevents HAL_INITIALIZATION_FAILED on
+// Windows ARM64.
+//
+#define DANDELION_FADT_FLAGS  (EFI_ACPI_6_0_HW_REDUCED_ACPI         | \
+                               EFI_ACPI_6_0_TMR_VAL_EXT             | \
+                               EFI_ACPI_6_0_USE_PLATFORM_CLOCK)
+
+//
+// Preferred PM profile: mobile (ACPI 6.0 section 5.2.9.1).
+//
+#define DANDELION_PM_PROFILE  EFI_ACPI_6_0_PM_PROFILE_MOBILE
+
+#pragma pack(1)
+
+EFI_ACPI_6_0_FIXED_ACPI_DESCRIPTION_TABLE  Fadt = {
+  {
+    EFI_ACPI_6_0_FIXED_ACPI_DESCRIPTION_TABLE_SIGNATURE,
+    sizeof (EFI_ACPI_6_0_FIXED_ACPI_DESCRIPTION_TABLE),
+    EFI_ACPI_6_0_FIXED_ACPI_DESCRIPTION_TABLE_REVISION,
+    0x00,                                  // Checksum (filled by compiler)
+    { EFI_ACPI_OEM_ID },
+    EFI_ACPI_OEM_TABLE_ID,
+    EFI_ACPI_OEM_REVISION,
+    EFI_ACPI_CREATOR_ID,
+    EFI_ACPI_CREATOR_REVISION
+  },
+
+  0x00000000,                              // FirmwareCtrl: HW-reduced, no FACS
+  0x00000000,                              // Dsdt: filled at runtime by AcpiTableDxe
+  EFI_ACPI_RESERVED_BYTE,                  // Reserved0
+  DANDELION_PM_PROFILE,                    // PreferredPmProfile
+  0x0000,                                  // SciInt: HW-reduced
+  0x00000000,                              // SmiCmd: HW-reduced
+  0x00,                                    // AcpiEnable
+  0x00,                                    // AcpiDisable
+  0x00,                                    // S4BiosReq
+  0x00,                                    // PstateCnt
+  0x00000000,                              // Pm1aEvtBlk
+  0x00000000,                              // Pm1bEvtBlk
+  0x00000000,                              // Pm1aCntBlk
+  0x00000000,                              // Pm1bCntBlk
+  0x00000000,                              // Pm2CntBlk
+  0x00000000,                              // PmTmrBlk
+  0x00000000,                              // Gpe0Blk
+  0x00000000,                              // Gpe1Blk
+  0x00,                                    // Pm1EvtLen
+  0x00,                                    // Pm1CntLen
+  0x00,                                    // Pm2CntLen
+  0x00,                                    // PmTmrLen
+  0x00,                                    // Gpe0BlkLen
+  0x00,                                    // Gpe1BlkLen
+  0x00,                                    // Gpe1Base
+  0x00,                                    // CstCnt
+  0x0000,                                  // PLvl2Lat
+  0x0000,                                  // PLvl3Lat
+  0x0000,                                  // FlushSize
+  0x0000,                                  // FlushStride
+  0x00,                                    // DutyOffset
+  0x00,                                    // DutyWidth
+  0x00,                                    // DayAlrm
+  0x00,                                    // MonAlrm
+  0x00,                                    // Century
+  0x0000,                                  // IaPcBootArch
+  EFI_ACPI_RESERVED_BYTE,                  // Reserved1
+  DANDELION_FADT_FLAGS,                    // Flags
+
+  // HW-reduced: no reset register (PSCI SYSTEM_RESET is used instead).
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+  0x00,                                    // ResetValue
+  DANDELION_FADT_ARM_BOOT_ARCH,            // ArmBootArch
+  0x00,                                    // MinorVersion (FADT 6.0)
+
+  0x0000000000000000,                      // XFirmwareCtrl
+  0x0000000000000000,                      // XDsdt
+
+  // HW-reduced: all generic address structures are zeroed.
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPm1aEvtBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPm1bEvtBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPm1aCntBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPm1bCntBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPm2CntBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XPmTmrBlk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XGpe0Blk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // XGpe1Blk
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // SleepControlReg
+  { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }  // SleepStatusReg
+
+  // HypervisorVendorIdentity omitted: FADT 6.0 base size ends here.
+};
+
+#pragma pack()
+
+VOID *
+ReferenceAcpiTable (
+  VOID
+  )
+{
+  return (VOID *)&Fadt;
+}

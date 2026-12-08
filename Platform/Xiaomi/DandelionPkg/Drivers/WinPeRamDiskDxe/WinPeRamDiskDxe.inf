@@ -1,0 +1,45 @@
+#/** @file
+#
+#  WinPeRamDiskDxe: expose the eMMC `cache` partition as a RAM disk so that
+#  BDS can auto-boot Windows PE from it.
+#
+#  Copyright (c) 2026, Dandelion UEFI Project.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+#**/
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = WinPeRamDiskDxe
+  FILE_GUID                      = 7D2A5F84-3E16-4C97-B05A-96E8C2D74B13
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = WinPeRamDiskDxeInitialize
+
+[Sources]
+  WinPeRamDiskDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Platform/Xiaomi/DandelionPkg/DandelionPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Protocols]
+  gEfiBlockIoProtocolGuid                       ## CONSUMES
+  gEfiDevicePathProtocolGuid                    ## CONSUMES
+  gEfiRamDiskProtocolGuid                       ## CONSUMES
+
+[Guids]
+  gEfiVirtualDiskGuid                           ## CONSUMES
+
+[Depex]
+  gEfiBlockIoProtocolGuid AND gEfiRamDiskProtocolGuid

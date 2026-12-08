@@ -1,0 +1,46 @@
+#/** @file
+#
+#  MediatekMsdcDxe: EFI_MMC_HOST_PROTOCOL for the MT6762 MSDC0 eMMC.
+#
+#  Copyright (c) 2026, Dandelion UEFI Project.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+#**/
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MediatekMsdcDxe
+  FILE_GUID                      = 1A7C9E52-6B3F-4D08-A5C4-92F7D8B1E36A
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MediatekMsdcDxeInitialize
+
+[Sources]
+  MediatekMsdcDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Platform/Xiaomi/DandelionPkg/DandelionPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiDevicePathProtocolGuid                    ## CONSUMES
+  gEmbeddedMmcHostProtocolGuid                  ## PRODUCES
+
+[FixedPcd]
+  gDandelionPlatformTokenSpaceGuid.PcdMmcsdBase
+
+[Depex]
+  TRUE

@@ -1,0 +1,33 @@
+#/** @file
+#
+#  MediaTek MT6762 UART (16550-compatible, 32-bit register stride).
+#
+#  Copyright (c) 2026, Dandelion UEFI Project.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+#**/
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MtSerialPortLib
+  FILE_GUID                      = 2B7D9E41-5C3A-4F8B-8D6E-1A9C4F7B2E35
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = SerialPortLib
+
+[Sources]
+  MtSerialPortLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Platform/Xiaomi/DandelionPkg/DandelionPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  IoLib
+  PcdLib
+
+[FixedPcd]
+  gDandelionPlatformTokenSpaceGuid.PcdSerialBase
+  gDandelionPlatformTokenSpaceGuid.PcdSerialBaud
+  gDandelionPlatformTokenSpaceGuid.PcdSerialClock

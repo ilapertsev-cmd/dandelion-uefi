@@ -1,0 +1,28 @@
+/** @file
+  DandelionPkg platform package DEC file.
+
+  Copyright (c) 2026, Dandelion UEFI Project.
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+[Defines]
+  DEC_SPECIFICATION              = 0x00010005
+  PACKAGE_NAME                   = DandelionPkg
+  PACKAGE_GUID                   = 7B4F9B00-8A1E-4B1F-9F61-2F6D3C5A7E01
+  PACKAGE_VERSION                = 0.1
+
+[Includes]
+  Include
+
+[Guids]
+  gDandelionPlatformTokenSpaceGuid = { 0x7B4F9B00, 0x8A1E, 0x4B1F, { 0x9F, 0x61, 0x2F, 0x6D, 0x3C, 0x5A, 0x7E, 0x01 } }
+
+[PcdsFixedAtBuild]
+  ## Base address of the eMMC (MSDC0) controller.
+  gDandelionPlatformTokenSpaceGuid.PcdMmcsdBase|0x11230000|UINT32|0x00001001
+  ## Base address of the MediaTek TOP_RGU watchdog.
+  gDandelionPlatformTokenSpaceGuid.PcdWatchdogBase|0x10007000|UINT32|0x00001002
+  ## Base address of the debug UART (uart0).
+  gDandelionPlatformTokenSpaceGuid.PcdSerialBase|0x11020000|UINT32|0x00001004
+  ## Debug UART baud rate.
+  gDandelionPlatformTokenSpaceGuid.PcdSerialBaud|921600|UINT64|0x00001005

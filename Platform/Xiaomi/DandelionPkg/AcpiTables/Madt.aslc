@@ -1,0 +1,144 @@
+/** @file
+
+  MADT (Multiple APIC Description Table) for Dandelion (MT6762G).
+
+  Describes 8x Cortex-A53 with GICv3 (GICD 0x0C000000, GICR 0x0C100000).
+  MPIDRs from HARDWARE_MAP.md section 1: cluster 0 = 0x000..0x003,
+  cluster 1 = 0x100..0x103.
+
+  Copyright (c) 2026, Dandelion UEFI Project.
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+
+**/
+
+#include <IndustryStandard/Acpi.h>
+#include "Platform.h"
+
+#define MADT_GIC_VERSION  EFI_ACPI_6_0_GIC_V3
+
+EFI_ACPI_6_0_GIC_STRUCTURE  GicCpuTable[DANDELION_CPU_COUNT] = {
+  { // Core 0 (primary)
+    EFI_ACPI_6_0_GIC,                    // Type
+    sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), // Length
+    0x0000,                              // Reserved
+    0x00000001,                          // CPUInterfaceNumber
+    0x00000001,                          // AcpiProcessorUid
+    EFI_ACPI_6_0_GIC_ENABLED,            // Flags
+    0x00000000,                          // ParkingProtocolVersion
+    0x0000001D,                          // PerformanceInterruptGsiv (PPI 29)
+    0x0000000000000000,                  // ParkedAddress
+    0x0000000000000000,                  // PhysicalBaseAddress
+    0x0000000000000000,                  // GICV
+    0x0000000000000000,                  // GICH
+    0x00000019,                          // VGICMaintenanceInterrupt (PPI 25)
+    0x0000000000000000,                  // GICRBaseAddress
+    0x0000000000000000,                  // MPIDR (cluster 0, core 0)
+    0x00,                                // ProcessorPowerEfficiencyClass
+    { 0x00, 0x00, 0x00 }                 // Reserved2
+  },
+  { // Core 1
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000002, 0x00000002, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000001, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 2
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000003, 0x00000003, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000002, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 3
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000004, 0x00000004, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000003, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 4 (cluster 1)
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000005, 0x00000005, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000100, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 5
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000006, 0x00000006, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000101, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 6
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000007, 0x00000007, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000102, 0x00, { 0x00, 0x00, 0x00 }
+  },
+  { // Core 7
+    EFI_ACPI_6_0_GIC, sizeof (EFI_ACPI_6_0_GIC_STRUCTURE), 0x0000,
+    0x00000008, 0x00000008, EFI_ACPI_6_0_GIC_ENABLED,
+    0x00000000, 0x0000001D, 0x0000000000000000, 0x0000000000000000,
+    0x0000000000000000, 0x0000000000000000, 0x00000019,
+    0x0000000000000000, 0x0000000000000103, 0x00, { 0x00, 0x00, 0x00 }
+  }
+};
+
+//
+// GIC Distributor: GICv3 without MSI frame (no ITS on MT6762).
+//
+EFI_ACPI_6_0_GIC_DISTRIBUTOR_STRUCTURE  GicDistributor = {
+  EFI_ACPI_6_0_GICD,                        // Type
+  sizeof (EFI_ACPI_6_0_GIC_DISTRIBUTOR_STRUCTURE),
+  0x0000,                                   // Reserved
+  0x00000000,                               // GicId
+  DANDELION_GICD_BASE,                      // PhysicalBaseAddress
+  0x00000000,                               // SystemVectorBase
+  MADT_GIC_VERSION,                         // GicVersion
+  { 0x00, 0x00, 0x00 }                      // Reserved2
+};
+
+//
+// GIC Reistributor: one contiguous 0x20000 region, 0x20000 stride per core.
+//
+EFI_ACPI_6_0_GICR_STRUCTURE  GicRedistributor = {
+  EFI_ACPI_6_0_GICR,                        // Type
+  sizeof (EFI_ACPI_6_0_GICR_STRUCTURE),     // Length
+  0x0000,                                   // Reserved
+  DANDELION_GICR_BASE,                      // DiscoveryRangeBaseAddress
+  DANDELION_GICR_SIZE                       // DiscoveryRangeLength
+};
+
+//
+// Multiple APIC Description Table
+//
+EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER  Madt = {
+  {
+    EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE,
+    sizeof (EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER) +
+    sizeof (GicCpuTable) + sizeof (GicDistributor) + sizeof (GicRedistributor),
+    EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_REVISION,
+    0x00,                                  // Checksum (filled by compiler)
+    { EFI_ACPI_OEM_ID },
+    EFI_ACPI_OEM_TABLE_ID,
+    EFI_ACPI_OEM_REVISION,
+    EFI_ACPI_CREATOR_ID,
+    EFI_ACPI_CREATOR_REVISION
+  },
+  DANDELION_GICD_BASE,                     // LocalApicAddress
+  0x00000001                               // Flags: PCAT_COMPAT = 0
+};
+
+VOID *
+ReferenceAcpiTable (
+  VOID
+  )
+{
+  //
+  // Reference the table to prevent the compiler from optimising it away.
+  //
+  return (VOID *)&Madt;
+}
