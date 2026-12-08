@@ -43,7 +43,9 @@ jobs:
           export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
           export PYTHON_COMMAND=python3
           export PYTHON3_ENABLE=TRUE
-          . edksetup.sh BaseTools
+          . edksetup.sh BaseTools --reconfig
+          grep -q '^DEFINE GCC5' Conf/tools_def.txt || {
+            echo "GCC5 not defined in tools_def.txt"; exit 1; }
           build -a AARCH64 -t GCC5 -b RELEASE \
             -p Platform/Xiaomi/DandelionPkg/DandelionPkg.dsc \
             -D FD_SIZE_IN_MB=8 -D BUILD_SHELL=TRUE \
