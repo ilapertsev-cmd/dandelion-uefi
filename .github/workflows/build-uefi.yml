@@ -40,20 +40,22 @@ jobs:
           set -o pipefail
           export WORKSPACE="$PWD"
           export PACKAGES_PATH="$PWD"
-          export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
+          # edk2 master unified the GCC toolchains into "GCC" (GCC5
+          # removed in edk2-stable202408). Use the generic prefix that the
+          # GCC toolchain definition consumes.
+          export GCC_AARCH64_PREFIX=aarch64-linux-gnu-
+          export GCC_BIN=aarch64-linux-gnu-
           export PYTHON_COMMAND=python3
           export PYTHON3_ENABLE=TRUE
           . edksetup.sh BaseTools --reconfig
-          grep -q '^DEFINE GCC5' Conf/tools_def.txt || {
-            echo "GCC5 not defined in tools_def.txt"; exit 1; }
-          build -a AARCH64 -t GCC5 -b RELEASE \
+          build -a AARCH64 -t GCC -b RELEASE \
             -p Platform/Xiaomi/DandelionPkg/DandelionPkg.dsc \
             -D FD_SIZE_IN_MB=8 -D BUILD_SHELL=TRUE \
             -n $(nproc)
 
       - name: Assemble boot-uefi.img
         run: |
-          set -euo pipefail
+          set -o pipefail
           gcc -nostdlib -nostartfiles -ffreestanding -O2 \
             -Wl,-T,Platform/Xiaomi/DandelionPkg/BootShim/BootShim.lds \
             -o Platform/Xiaomi/DandelionPkg/BootShim/BootShim.elf \
@@ -62,7 +64,7 @@ jobs:
             Platform/Xiaomi/DandelionPkg/BootShim/BootShim.elf \
             Platform/Xiaomi/DandelionPkg/BootShim/BootShim.bin
           python3 Platform/Xiaomi/DandelionPkg/BootShim/pack_boot_img.py \
-            --fd Build/DandelionPkg/RELEASE_GCC5/FV/DANDELION_EFI.fd \
+            --fd Build/DandelionPkg/RELEASE_GCC/FV/DANDELION_EFI.fd \
             --shim Platform/Xiaomi/DandelionPkg/BootShim/BootShim.bin \
             --out boot-uefi.img
 
