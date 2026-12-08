@@ -37,7 +37,8 @@ jobs:
 
       - name: Build DandelionPkg (BootShim + UEFI)
         run: |
-          set -euo pipefail
+          set -o pipefail
+          export WORKSPACE="$PWD"
           export PACKAGES_PATH="$PWD"
           export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
           export PYTHON_COMMAND=python3
